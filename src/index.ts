@@ -1,4 +1,4 @@
-import { getResolution, gridPathCells, isValidCell, latLngToCell, type H3Index } from "h3-js";
+import { getResolution, gridPathCells, isValidCell, latLngToCell, type H3Index } from 'h3-js';
 
 export type Coordinate = readonly [longitude: number, latitude: number];
 
@@ -7,7 +7,7 @@ const MAX_RESOLUTION = 15;
 
 function validateResolution(resolution: number): void {
   if (!Number.isInteger(resolution) || resolution < MIN_RESOLUTION || resolution > MAX_RESOLUTION) {
-    throw new Error("Resolution should be an integer between 0 and 15");
+    throw new Error('Resolution should be an integer between 0 and 15');
   }
 }
 
@@ -32,6 +32,17 @@ function validateCell(cell: H3Index, name: string): void {
   }
 }
 
+function computeGridPath(start: H3Index, end: H3Index): H3Index[] {
+  try {
+    return gridPathCells(start, end);
+  } catch (error) {
+    throw new Error(
+      `Unable to compute grid path between H3 cells ${start} and ${end}. The cells may be too far apart or the path may cross a pentagon distortion boundary.`,
+      { cause: error }
+    );
+  }
+}
+
 /**
  * Finds the H3 cells along the grid path between two coordinates.
  * Coordinates use GeoJSON order: [longitude, latitude].
@@ -39,16 +50,16 @@ function validateCell(cell: H3Index, name: string): void {
 export function getH3CellsBetweenCoordinates(
   pointA: Coordinate,
   pointB: Coordinate,
-  resolution: number,
+  resolution: number
 ): H3Index[] {
   validateResolution(resolution);
-  validateCoordinate(pointA, "pointA");
-  validateCoordinate(pointB, "pointB");
+  validateCoordinate(pointA, 'pointA');
+  validateCoordinate(pointB, 'pointB');
 
   const start = latLngToCell(pointA[1], pointA[0], resolution);
   const end = latLngToCell(pointB[1], pointB[0], resolution);
 
-  return gridPathCells(start, end);
+  return computeGridPath(start, end);
 }
 
 /**
@@ -56,12 +67,12 @@ export function getH3CellsBetweenCoordinates(
  * The cells must have the same resolution.
  */
 export function getH3CellsBetweenCells(start: H3Index, end: H3Index): H3Index[] {
-  validateCell(start, "start");
-  validateCell(end, "end");
+  validateCell(start, 'start');
+  validateCell(end, 'end');
 
   if (getResolution(start) !== getResolution(end)) {
-    throw new Error("Both H3 cells should have the same resolution");
+    throw new Error('Both H3 cells should have the same resolution');
   }
 
-  return gridPathCells(start, end);
+  return computeGridPath(start, end);
 }
