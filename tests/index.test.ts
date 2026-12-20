@@ -3,6 +3,7 @@ import { getH3CellsBetweenCells, getH3CellsBetweenCoordinates } from "../src/ind
 
 const madrid = [-3.7038, 40.4168] as const;
 const toledo = [-4.0273, 39.8628] as const;
+const sydney = [151.2093, -33.8688] as const;
 
 describe("getH3CellsBetweenCoordinates", () => {
   test("returns the starting cell for identical coordinates", () => {
@@ -22,6 +23,21 @@ describe("getH3CellsBetweenCoordinates", () => {
 
   test("rejects invalid coordinates", () => {
     expect(() => getH3CellsBetweenCoordinates([181, 0], toledo, 8)).toThrow();
+  });
+
+  test("throws a contextual error preserving cause when gridPathCells fails", () => {
+    let thrown: unknown;
+    try {
+      getH3CellsBetweenCoordinates(madrid, sydney, 9);
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(Error);
+    const err = thrown as Error;
+    expect(err.message).toContain("Unable to compute grid path between H3 cells");
+    expect(err.message).toContain("pentagon distortion boundary");
+    expect(err.cause).toBeInstanceOf(Error);
   });
 });
 
