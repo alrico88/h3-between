@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { getH3CellsBetweenCells, getH3CellsBetweenCoordinates } from '../src/index.ts';
+import { getH3CellsBetweenCells, getH3CellsBetweenCoordinates } from '../src/index';
 
 const madrid = [-3.7038, 40.4168] as const;
 const toledo = [-4.0273, 39.8628] as const;
